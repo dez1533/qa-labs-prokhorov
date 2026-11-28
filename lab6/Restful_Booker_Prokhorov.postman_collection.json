@@ -1,0 +1,1077 @@
+{
+    "item":  [
+                 {
+                     "name":  "00. Знайомство з API (Частина 1)",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/ping",
+                                                                  "path":  [
+                                                                               "ping"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+
+                                                                 ]
+                                                  },
+                                      "name":  "GET Ping (Health Check)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 201 Created (сервіс доступний)\", function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking",
+                                                                  "path":  [
+                                                                               "booking"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "GET All Bookings",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 200 OK\", function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Відповідь є масивом бронювань\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body).to.be.an(\"array\");",
+                                                                                    "    pm.expect(body.length).to.be.above(0);",
+                                                                                    "    pm.expect(body[0]).to.have.property(\"bookingid\");",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"username\": \"admin\", \"password\": \"password123\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/auth",
+                                                                  "path":  [
+                                                                               "auth"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "POST Auth - Get Token",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 200 OK\", function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Отримано токен авторизації\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body).to.have.property(\"token\");",
+                                                                                    "    pm.expect(body.token).to.be.a(\"string\").and.not.be.empty;",
+                                                                                    "    pm.environment.set(\"token\", body.token);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "01. Варіант 8 — PUT booking/{id}",
+                     "item":  [
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"username\": \"admin\", \"password\": \"password123\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/auth",
+                                                                  "path":  [
+                                                                               "auth"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "00. Setup — POST Auth (Get Token)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 200 OK\", function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Отримано та збережено токен\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body.token).to.be.a(\"string\").and.not.be.empty;",
+                                                                                    "    pm.environment.set(\"token\", body.token);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov\",\n  \"totalprice\": 1500,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-11-10\",\n    \"checkout\": \"2026-11-14\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking",
+                                                                  "path":  [
+                                                                               "booking"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "01. Setup — POST Create Booking",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 200 OK\", function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Отримано та збережено bookingId\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body).to.have.property(\"bookingid\");",
+                                                                                    "    pm.expect(body.bookingid).to.be.a(\"number\");",
+                                                                                    "    pm.environment.set(\"bookingId\", body.bookingid);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov-Updated\",\n  \"totalprice\": 2200,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-01\",\n    \"checkout\": \"2026-12-05\"\n  },\n  \"additionalneeds\": \"Late Checkout\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token={{token}}"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-01 — PUT з валідним токеном (повне оновлення)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 200 OK\", function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Content-Type є application/json\", function () {",
+                                                                                    "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                                                                                    "});",
+                                                                                    "pm.test(\"Усі поля оновлено коректно та мають правильні типи\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body.firstname).to.eql(\"Artem\");",
+                                                                                    "    pm.expect(body.lastname).to.eql(\"Prokhorov-Updated\");",
+                                                                                    "    pm.expect(body.totalprice).to.be.a(\"number\").and.eql(2200);",
+                                                                                    "    pm.expect(body.depositpaid).to.be.a(\"boolean\").and.eql(false);",
+                                                                                    "    pm.expect(body.bookingdates.checkin).to.eql(\"2026-12-01\");",
+                                                                                    "    pm.expect(body.bookingdates.checkout).to.eql(\"2026-12-05\");",
+                                                                                    "    pm.expect(body.additionalneeds).to.eql(\"Late Checkout\");",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-02 — GET перевірка збереження оновлених даних",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 200 OK\", function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Збережені дані відповідають оновленню з TC-API-01\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body.lastname).to.eql(\"Prokhorov-Updated\");",
+                                                                                    "    pm.expect(body.totalprice).to.eql(2200);",
+                                                                                    "    pm.expect(body.depositpaid).to.eql(false);",
+                                                                                    "    pm.expect(body.additionalneeds).to.eql(\"Late Checkout\");",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov-Basic\",\n  \"totalprice\": 2500,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-01\",\n    \"checkout\": \"2026-12-05\"\n  },\n  \"additionalneeds\": \"Airport Shuttle\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "type":  "text",
+                                                                         "value":  "Basic YWRtaW46cGFzc3dvcmQxMjM="
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-03 — PUT з Basic Auth (альтернативна авторизація)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 200 OK\", function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Дані оновлено через Basic Auth\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body.lastname).to.eql(\"Prokhorov-Basic\");",
+                                                                                    "    pm.expect(body.totalprice).to.eql(2500);",
+                                                                                    "    pm.expect(body.additionalneeds).to.eql(\"Airport Shuttle\");",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov\",\n  \"totalprice\": 1800,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-10\",\n    \"checkout\": \"2026-12-15\"\n  }\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token={{token}}"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-04 — PUT без необов\u0027язкового поля additionalneeds",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 200 OK\", function () {",
+                                                                                    "    pm.response.to.have.status(200);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Основні поля оновлено\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body.lastname).to.eql(\"Prokhorov\");",
+                                                                                    "    pm.expect(body.totalprice).to.eql(1800);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Семантика PUT: непередане поле additionalneeds має бути очищене (не зберігати старе значення)\", function () {",
+                                                                                    "    const body = pm.response.json();",
+                                                                                    "    pm.expect(body.additionalneeds).to.be.undefined;",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov-Updated\",\n  \"totalprice\": 2200,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-01\",\n    \"checkout\": \"2026-12-05\"\n  },\n  \"additionalneeds\": \"Late Checkout\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-05 — PUT без токена (відсутня авторизація)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 401 Unauthorized за стандартом HTTP (відсутні облікові дані)\", function () {",
+                                                                                    "    pm.response.to.have.status(401);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Відповідь не є 2xx (оновлення заблоковано)\", function () {",
+                                                                                    "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov-Updated\",\n  \"totalprice\": 2200,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-01\",\n    \"checkout\": \"2026-12-05\"\n  },\n  \"additionalneeds\": \"Late Checkout\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token=invalid_token_12345"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-06 — PUT з неправильним токеном",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 401 Unauthorized за стандартом HTTP (невалідний токен)\", function () {",
+                                                                                    "    pm.response.to.have.status(401);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Доступ відхилено (4xx)\", function () {",
+                                                                                    "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov-Updated\",\n  \"totalprice\": 2200,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-01\",\n    \"checkout\": \"2026-12-05\"\n  },\n  \"additionalneeds\": \"Late Checkout\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token="
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-07 — PUT з порожнім токеном (Cookie: token=)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 401 Unauthorized за стандартом HTTP (порожній токен)\", function () {",
+                                                                                    "    pm.response.to.have.status(401);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Доступ відхилено (4xx)\", function () {",
+                                                                                    "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"firstname\": \"OnlyName\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token={{token}}"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-08 — PUT з неповним тілом (лише firstname)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 400 Bad Request\", function () {",
+                                                                                    "    pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Тіло містить пояснення помилки\", function () {",
+                                                                                    "    pm.expect(pm.response.text()).to.include(\"Bad Request\");",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token={{token}}"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-09 — PUT з порожнім JSON-тілом ({})",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 400 Bad Request\", function () {",
+                                                                                    "    pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Тіло містить Bad Request\", function () {",
+                                                                                    "    pm.expect(pm.response.text()).to.include(\"Bad Request\");",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"firstname\": \"Broken\"",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token={{token}}"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-10 — PUT з некоректним синтаксисом JSON",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 400 Bad Request\", function () {",
+                                                                                    "    pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov-Updated\",\n  \"totalprice\": 2200,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-01\",\n    \"checkout\": \"2026-12-05\"\n  },\n  \"additionalneeds\": \"Late Checkout\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/999999999",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "999999999"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token={{token}}"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-11 — PUT для неіснуючого ID (999999999)",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 404 Not Found (ресурс не існує)\", function () {",
+                                                                                    "    pm.response.to.have.status(404);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\n  \"firstname\": \"Artem\",\n  \"lastname\": \"Prokhorov\",\n  \"totalprice\": \"not_a_number\",\n  \"depositpaid\": \"yes\",\n  \"bookingdates\": {\n    \"checkin\": \"2026-12-20\",\n    \"checkout\": \"2026-12-10\"\n  },\n  \"additionalneeds\": \"None\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "PUT",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Accept",
+                                                                         "type":  "text",
+                                                                         "value":  "application/json"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token={{token}}"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "TC-API-12 — PUT з некоректними типами даних та датами",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 400 Bad Request (некоректні типи totalprice/depositpaid та checkout \u003c checkin)\", function () {",
+                                                                                    "    pm.response.to.have.status(400);",
+                                                                                    "});",
+                                                                                    "pm.test(\"Час відповіді менше 2000 мс\", function () {",
+                                                                                    "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  {
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "raw":  "{{baseUrl}}/booking/{{bookingId}}",
+                                                                  "path":  [
+                                                                               "booking",
+                                                                               "{{bookingId}}"
+                                                                           ]
+                                                              },
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "type":  "text",
+                                                                         "value":  "token={{token}}"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "name":  "99. Cleanup — DELETE Booking",
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\"Статус 201 Created (бронювання видалено згідно з документацією Restful Booker)\", function () {",
+                                                                                    "    pm.response.to.have.status(201);",
+                                                                                    "});"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ],
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 }
+             ],
+    "info":  {
+                 "description":  "Лабораторна робота № 6 (QA-тестування). Варіант 8: PUT /booking/{id}. Студент: Прохоров А.О., група КН-25-2.",
+                 "name":  "Restful Booker — Prokhorov",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+                 "_postman_id":  "62f14b02-fd46-412f-9289-21973ea39792"
+             }
+}
