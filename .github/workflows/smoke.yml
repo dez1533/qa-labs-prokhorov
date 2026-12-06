@@ -1,0 +1,31 @@
+name: smoke
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: autotests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest-playwright pytest-html
+      - run: playwright install --with-deps chromium firefox
+      - name: Run smoke & variant tests (Chromium + Firefox, standard_user)
+        run: pytest -v --browser chromium --browser firefox --html=report.html --self-contained-html
+      - name: Run analysis for error_user (with traces & screenshots on failure)
+        continue-on-error: true
+        env:
+          SAUCE_USER: error_user
+        run: pytest -v --browser chromium --screenshot only-on-failure --tracing retain-on-failure --html=report_error_user.html --self-contained-html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report
+          path: |
+            autotests/report.html
+            autotests/report_error_user.html
+            autotests/test-results/
